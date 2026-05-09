@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reward Bot UI</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        body { font-family: 'Inter', sans-serif; -webkit-tap-highlight-color: transparent; }
+        .tab-content { display: none; }
+        .active-tab { display: block; }
+        .nav-active { color: #2563eb; }
+    </style>
+</head>
+<body class="bg-gray-100 pb-20">
+
+    <div class="bg-blue-600 p-6 text-white rounded-b-3xl shadow-lg sticky top-0 z-50">
+        <div class="flex justify-between items-center">
+            <div>
+                <h1 id="user-name" class="text-lg font-bold">Hello, Ahad!</h1>
+                <p class="text-sm opacity-80">Welcome Back</p>
+            </div>
+            <div class="bg-white/20 px-4 py-2 rounded-full backdrop-blur-md">
+                <span class="font-bold"><i class="fas fa-coins text-yellow-400"></i> <span id="balance">0.00</span></span>
+            </div>
+        </div>
+    </div>
+
+    <main class="p-4">
+
+        <section id="home" class="tab-content active-tab text-center mt-10">
+            <img src="https://cdn-icons-png.flaticon.com/512/10397/10397148.png" class="w-32 mx-auto mb-4">
+            <h2 class="text-2xl font-bold text-gray-800">Earn Daily Rewards</h2>
+            <p class="text-gray-500 mt-2">Complete tasks, watch ads, and withdraw money to BKash or Binance.</p>
+        </section>
+
+        <section id="tasks" class="tab-content">
+            <h2 class="text-xl font-bold mb-4">Available Tasks</h2>
+            <div id="task-list" class="space-y-3">
+                <div class="bg-white p-4 rounded-xl shadow-sm border-l-4 border-blue-500 flex justify-between items-center">
+                    <div>
+                        <h3 class="font-bold">Watch Ad #1</h3>
+                        <p class="text-xs text-gray-400">Time: 40s | Reward: 10 Coins</p>
+                    </div>
+                    <button class="bg-blue-600 text-white px-4 py-2 rounded-lg text-sm">Start</button>
+                </div>
+            </div>
+        </section>
+
+        <section id="withdraw" class="tab-content">
+            <h2 class="text-xl font-bold mb-4">Withdraw Funds</h2>
+            <div class="bg-white p-5 rounded-2xl shadow-sm mb-6">
+                <label class="block text-sm font-medium mb-1">Select Method</label>
+                <select id="method" class="w-full border rounded-lg p-2 mb-4 focus:ring-2 focus:ring-blue-400 outline-none">
+                    <option value="bkash">BKash (Personal)</option>
+                    <option value="binance">Binance (USDT)</option>
+                </select>
+                <input type="text" id="wallet-num" placeholder="Enter Account Number" class="w-full border rounded-lg p-2 mb-4 outline-none">
+                <input type="number" id="withdraw-amount" placeholder="Enter Coin Amount" class="w-full border rounded-lg p-2 mb-4 outline-none">
+                <p class="text-xs text-gray-500 mb-4">* 1000 Coins = 1 TK. Min Withdraw: 5000 Coins.</p>
+                <button onclick="requestWithdraw()" class="w-full bg-green-600 text-white py-3 rounded-xl font-bold">Request Withdrawal</button>
+            </div>
+
+            <h3 class="font-bold mb-2">Withdrawal History</h3>
+            <div id="withdraw-history" class="space-y-2">
+                <div class="bg-gray-200 p-3 rounded-lg text-xs flex justify-between">
+                    <span>BKash: 017XXXXX</span>
+                    <span class="font-bold text-orange-600">Pending</span>
+                </div>
+            </div>
+        </section>
+
+        <section id="profile" class="tab-content">
+            <div class="bg-white p-6 rounded-2xl shadow-sm text-center">
+                <div class="w-20 h-20 bg-blue-100 rounded-full mx-auto flex items-center justify-center mb-4">
+                    <i class="fas fa-user text-3xl text-blue-600"></i>
+                </div>
+                <h2 class="text-xl font-bold">Ahad Ali</h2>
+                <p class="text-sm text-gray-400">Level: 1 Bronze</p>
+                <hr class="my-4">
+                <button onclick="toggleAdmin()" class="text-xs text-gray-300">Admin Login</button>
+            </div>
+        </section>
+
+        <section id="admin-panel" class="tab-content bg-yellow-50 p-4 rounded-2xl border-2 border-yellow-200 mt-4">
+            <h2 class="text-lg font-bold text-yellow-800 mb-4"><i class="fas fa-lock"></i> Admin Dashboard</h2>
+            
+            <div class="mb-6">
+                <h3 class="font-bold text-sm mb-2">Add New Task</h3>
+                <input type="text" id="task-title" placeholder="Task Title" class="w-full p-2 border rounded-lg mb-2">
+                <input type="text" id="task-url" placeholder="Ad Direct Link (Adsterra)" class="w-full p-2 border rounded-lg mb-2">
+                <button onclick="saveTask()" class="w-full bg-yellow-600 text-white py-2 rounded-lg font-bold">Save Task</button>
+            </div>
+
+            <hr class="my-4">
+
+            <div>
+                <h3 class="font-bold text-sm mb-2">Manage Withdraw Requests</h3>
+                <div id="admin-withdraw-list" class="space-y-2 text-xs">
+                    <div class="bg-white p-3 border rounded shadow-sm">
+                        <p><b>User:</b> Ahad | <b>Amount:</b> 5000 | <b>Num:</b> 018XXX</p>
+                        <div class="flex gap-2 mt-2">
+                            <button class="bg-green-500 text-white px-3 py-1 rounded">Confirm</button>
+                            <button class="bg-red-500 text-white px-3 py-1 rounded">Cancel</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <nav class="fixed bottom-0 left-0 right-0 bg-white border-t flex justify-around p-3 shadow-2xl">
+        <button onclick="showTab('home')" class="nav-btn nav-active flex flex-col items-center">
+            <i class="fas fa-home"></i>
+            <span class="text-[10px]">Home</span>
+        </button>
+        <button onclick="showTab('tasks')" class="nav-btn flex flex-col items-center text-gray-400">
+            <i class="fas fa-tasks"></i>
+            <span class="text-[10px]">Tasks</span>
+        </button>
+        <button onclick="showTab('withdraw')" class="nav-btn flex flex-col items-center text-gray-400">
+            <i class="fas fa-wallet"></i>
+            <span class="text-[10px]">Withdraw</span>
+        </button>
+        <button onclick="showTab('profile')" class="nav-btn flex flex-col items-center text-gray-400">
+            <i class="fas fa-user-circle"></i>
+            <span class="text-[10px]">Profile</span>
+        </button>
+    </nav>
+
+    <script>
+        // Tab Switching Logic
+        function showTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active-tab'));
+            document.getElementById(tabId).classList.add('active-tab');
+            
+            document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.replace('text-blue-600', 'text-gray-400'));
+            // Visual indicator for active tab
+            event.currentTarget.classList.add('text-blue-600');
+        }
+
+        // Toggle Admin View
+        function toggleAdmin() {
+            const pass = prompt("Enter Admin Password:");
+            if(pass === "1234") { // Temporary password
+                showTab('admin-panel');
+            } else {
+                alert("Wrong Password!");
+            }
+        }
+
+        // Dummy Save Task Logic
+        function saveTask() {
+            const title = document.getElementById('task-title').value;
+            if(title) {
+                alert("Task Saved: " + title + "\nNow it will appear in User's Task List.");
+                document.getElementById('task-title').value = "";
+            }
+        }
+
+        // Withdraw Request Logic
+        function requestWithdraw() {
+            const num = document.getElementById('wallet-num').value;
+            const amount = document.getElementById('withdraw-amount').value;
+            if(num && amount) {
+                alert("Withdraw Request Sent! Status: Pending");
+                // Here we would push data to Firebase
+            }
+        }
+    </script>
+</body>
+</html>
